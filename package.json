@@ -1,0 +1,15 @@
+{
+  "name": "dong-vui",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Đồng Vui - a cosy Vietnamese countryside farming game for the browser, drawn entirely in code.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
