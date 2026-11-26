@@ -82,7 +82,7 @@ export function shop(G, tab = "seeds") {
     body = `<div class="grid">${CROPS.map((c) => `
       <button class="card${lock(c.level)}" data-seed="${c.id}" ${c.level > s.level ? "disabled" : ""}>
         <img src="${thumb("crop", c.id)}" alt=""><h3>${esc(c.name)}</h3>
-        <p>⏱ ${duration(c.time * 1000)} · thu ${c.yield}</p>
+        <p class="row">${pi("clock")}${duration(c.time * 1000)} · thu ${c.yield}</p>
         <div class="row">${price(c.seed)}<span>→</span>${price(c.value * c.yield)}</div></button>`).join("")}</div>`;
   } else if (tab === "pens" || tab === "factories" || tab === "decor") {
     const list = tab === "pens" ? PENS : tab === "factories" ? FACTORIES : DECOR;
@@ -142,7 +142,7 @@ export function barn(G, filter = "all") {
         <p>Giá chợ ${price(it.value)}</p>
         <div class="row"><button class="btn small ghost" data-sell="${id}:1">Bán 1</button><button class="btn small" data-sell="${id}:${n}">Bán hết</button></div></div>`;
     }).join("")}</div>`
-    : `<div class="empty">${pi("barn")}Kho đang trống. Thu hoạch để có hàng nhé!</div>`;
+    : `<div class="empty">${pi("barn")}Kho đang trống — thu hoạch để có hàng nhé</div>`;
   G.sheet(`${head(G, { iconId: "barn", title: "Kho hàng", sub: `Giá trị ${num(worth)} xu`, tone: "wood" })}
     <div class="sheet-body"><div class="barn-head"><div class="chips">${chips.map(([id, l]) => `<button class="chip${id === filter ? " on" : ""}" data-filter="${id}">${l}</button>`).join("")}</div></div>${body}</div>`, {
     refresh: () => barn(G, filter),
@@ -298,7 +298,7 @@ export function daily(G, today) {
     <div class="sheet-body center">
       <div class="big-burst">${pi("gift")}</div>
       <div class="days">${days}</div>
-      <p>${can ? `Hôm nay: <b>${r.coins} xu</b> và <b>${r.fert} phân bón</b>` : "Bạn đã nhận quà hôm nay rồi. Mai quay lại nhé!"}</p>
+      <p>${can ? `Hôm nay: <b>${r.coins} xu</b> và <b>${r.fert} phân bón</b>` : "Bạn đã nhận quà hôm nay rồi, mai quay lại nhé"}</p>
       <div class="actions">${can ? `<button class="btn sun" data-claim>Nhận quà</button>` : `<button class="btn" data-close>Đóng</button>`}</div>
     </div>`, {
     on: { claim: (_, el) => G.claimDaily(el) },
@@ -314,12 +314,12 @@ export function levelUp(G, levels) {
     ...DECOR.filter((c) => levels.includes(c.level)).map((c) => ({ img: thumb("decor", c.id), name: c.name })),
     ...RECIPES.filter((r) => levels.includes(r.level)).map((r) => ({ icon: r.id, name: r.name })),
   ];
-  G.sheet(`${head(G, { iconId: "xp", title: "Lên cấp!", sub: `Thưởng ${levels.reduce((t, l) => t + 20 * l, 0)} xu`, tone: "sun" })}
+  G.sheet(`${head(G, { iconId: "xp", title: "Lên cấp", sub: `Thưởng ${levels.reduce((t, l) => t + 20 * l, 0)} xu`, tone: "sun" })}
     <div class="sheet-body center">
       <div class="big-burst"><b>${lvl}</b></div>
       <p>Thêm luống đất: tối đa <b>${maxPlots(lvl)}</b> luống.</p>
       ${fresh.length ? `<p><b>Mở khóa mới</b></p><div class="unlocks">${fresh.map((f) => `<div class="card">${f.img ? `<img src="${f.img}" alt="">` : pi(f.icon, "pi big")}<p><b>${esc(f.name)}</b></p></div>`).join("")}</div>` : ""}
-      <div class="actions"><button class="btn sun" data-close>Tuyệt vời!</button></div>
+      <div class="actions"><button class="btn sun" data-close>Tuyệt vời</button></div>
     </div>`, { celebrate: true });
 }
 
@@ -332,12 +332,12 @@ export function welcome(G, r) {
     r.rained && `${pi("rain")} Trời mưa đã tưới cây giúp bạn`,
     r.orders && `${pi("orders")} Có khách mới đặt hàng`,
   ].filter(Boolean);
-  G.sheet(`${head(G, { iconId: "sun", title: "Chào mừng trở lại!", sub: `Bạn đã đi vắng ${duration(r.away)}`, tone: "sky" })}
+  G.sheet(`${head(G, { iconId: "sun", title: "Chào mừng trở lại", sub: `Bạn đã đi vắng ${duration(r.away)}`, tone: "sky" })}
     <div class="sheet-body center">
       <div class="big-burst"><span class="pi">${portrait("be-com")}</span></div>
       ${rows.length ? `<div class="list" style="text-align:left">${rows.map((x) => `<div class="ach done" style="grid-template-columns:auto 1fr">${x}</div>`).join("")}</div>` : `<p>Nông trại vẫn yên bình như lúc bạn đi.</p>`}
       ${r.capped ? `<p style="color:var(--muted)">Cây chỉ lớn tối đa 8 giờ khi bạn vắng mặt.</p>` : ""}
-      <div class="actions"><button class="btn" data-close>Ra đồng thôi!</button></div>
+      <div class="actions"><button class="btn" data-close>Ra đồng thôi</button></div>
     </div>`, {});
 }
 

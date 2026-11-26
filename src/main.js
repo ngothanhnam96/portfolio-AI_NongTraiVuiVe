@@ -345,7 +345,7 @@ const G = {
     const r = act(F.deliver, id);
     if (!r.ok) return;
     sfx.cash();
-    toast("Giao hàng thành công!", { tone: "good", iconId: "orders" });
+    toast("Giao hàng thành công", { tone: "good", iconId: "orders" });
     rewards(r, centerOf(el));
   },
   skipOrder(id) {
@@ -401,7 +401,7 @@ const G = {
     if (!r.ok) return;
     sfx.build();
     scene.burst(o.x + 1, o.y + 1, 30, "spark", 14);
-    toast(`Có thêm ${PEN.get(o.type).animal.name}!`, { tone: "good", iconId: PEN.get(o.type).product });
+    toast(`Có thêm ${PEN.get(o.type).animal.name}`, { tone: "good", iconId: PEN.get(o.type).product });
     rewards({ ...r, coins: 0 }, screenOfObj(o, 40));
   },
   craft(id, recipe) {
@@ -431,7 +431,7 @@ const G = {
     confetti();
     const px = p % 4, py = Math.floor(p / 4);
     for (let i = 0; i < 6; i++) scene.burst(px * 4 + Math.random() * 4, py * 4 + Math.random() * 4, 6, "leaf", 6);
-    toast("Đã khai hoang thêm đất mới!", { tone: "good", iconId: "land" });
+    toast("Đã khai hoang thêm đất mới", { tone: "good", iconId: "land" });
     rewards({ ...r, coins: 0 }, scene.screenOf(px * 4 + 2, py * 4 + 2, 20));
   },
   setPref(key, v) {
@@ -566,7 +566,7 @@ function placeGhost() {
     scene.animate(r.id, "plant", performance.now());
     for (let i = 0; i < 3; i++) scene.burst(g.x + g.size / 2, g.y + g.size / 2, 10, "dust", 10);
     scene.burst(g.x + g.size / 2, g.y + g.size / 2, 60, "spark", 16);
-    toast(`Đã xây ${(PEN.get(g.obj.type) ?? FACTORY.get(g.obj.type) ?? DECO.get(g.obj.type)).name}!`, { tone: "good", iconId: "sparkle" });
+    toast(`Đã xây ${(PEN.get(g.obj.type) ?? FACTORY.get(g.obj.type) ?? DECO.get(g.obj.type)).name}`, { tone: "good", iconId: "sparkle" });
     const from = scene.screenOf(g.x + g.size / 2, g.y + g.size / 2, 40);
     cancelPlacing();
     rewards({ ...r, coins: 0 }, from);
@@ -632,7 +632,7 @@ function tipFor(o, sx, sy) {
     const c = CROP.get(o.crop.id);
     const k = o.crop.progress / (c.time * 1000);
     html = `<h4><span class="pi">${icon(c.id)}</span>${esc(c.name)}</h4>
-      <p>${o.crop.pest ? "Có sâu! Dùng tay bắt sâu." : `Chín sau ${duration(F.timeLeft(o.crop))}`}</p>
+      <p>${o.crop.pest ? "Có sâu — dùng tay bắt sâu" : `Chín sau ${duration(F.timeLeft(o.crop))}`}</p>
       <div class="bar"><i style="width:${(k * 100).toFixed(0)}%"></i></div>
       <div class="tags">${o.crop.watered ? `<span class="tag">Đã tưới</span>` : `<span class="tag bad">Chưa tưới</span>`}${o.crop.fert ? `<span class="tag fert">Đã bón phân</span>` : ""}</div>`;
   } else if (o.kind === "decor") {
@@ -975,7 +975,7 @@ function startGame(fresh, name = "") {
   scene.focus(7.6, 7.2, z * 0.6);
   scene.zoomTo(z);
   if (fresh) {
-    setTimeout(() => toast("Chạm vào luống rau đã chín để thu hoạch!", { iconId: "hand" }), 1200);
+    setTimeout(() => toast("Chạm vào luống rau đã chín để thu hoạch", { iconId: "hand" }), 1200);
   }
   if (F.canClaimDaily(state, todayStr()) && !params.has("demo")) setTimeout(() => enqueue(() => panels.daily(G, todayStr())), fresh ? 45000 : 600);
 }
@@ -991,7 +991,7 @@ function showTitle() {
       <p class="tagline">Nông trại vui vẻ của Bé Cốm</p>
       <div class="start-box">
         ${saved ? `<button class="btn sun play" id="continue">Vào nông trại</button>
-          <p style="margin:0;font-weight:700;color:var(--muted)">${esc(saved.name || "Nông trại của bạn")} · Cấp ${saved.level} · ${num(saved.coins)} xu</p>
+          <p style="margin:0;font-weight:500;color:var(--muted)">${esc(saved.name || "Nông trại của bạn")} · Cấp ${saved.level} · ${num(saved.coins)} xu</p>
           <button class="btn ghost small" id="new-farm">Lập nông trại mới</button>`
         : `<label for="farm-input">Đặt tên cho nông trại</label>
           <input class="field" id="farm-input" maxlength="18" placeholder="Ví dụ: Vườn nhà Cốm" autocomplete="off">
