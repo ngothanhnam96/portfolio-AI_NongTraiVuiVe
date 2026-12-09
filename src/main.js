@@ -326,6 +326,44 @@ function doCollect(id, el = null) {
   return true;
 }
 
+/**
+ * Gom nhanh (level 10): the whole farm in one action. The rules do the gathering in one go;
+ * the screen then plays each plot and building a beat apart, so it reads as a sweep across
+ * the fields instead of a silent jump — and so a 40-plot farm never lands every burst on the
+ * same frame. With reduced motion the whole sweep lands at once, like every other effect.
+ */
+function doQuickCollect(el = null) {
+  const r = act(F.quickCollect);
+  if (!r.ok) return false;
+  const picks = r.picks;
+  const step = prefs.reduced ? 0 : Math.min(90, 1500 / picks.length);
+  const few = picks.length <= 6;
+  const t0 = performance.now();
+  picks.forEach((p, i) => {
+    const o = state.objects.find((x) => x.id === p.id);
+    if (!o) return;
+    setTimeout(() => {
+      const t = performance.now();
+      if (p.kind === "plot") {
+        scene.popCrop(o.x, o.y, p.items[0][0], t);
+        scene.burst(o.x + 0.5, o.y + 0.5, 20, "leaf", few ? 10 : 5);
+        scene.text(o.x + 0.5, o.y + 0.5, 60, `+${p.items[0][1]}`, "#fff6b0");
+      } else {
+        scene.animate(p.id, "bounce", t);
+        scene.burst(o.x + 1, o.y + 1, 80, "spark", few ? 12 : 6);
+      }
+      if (t - t0 < 60 || i % 3 === 0) sfx.harvest();
+      const from = screenOfObj(o, p.kind === "plot" ? 40 : 90);
+      for (const [item, n] of p.items) fly(item, from, $("barn-btn"), few ? n : Math.min(n, 2));
+    }, i * step);
+  });
+  const what = [r.plots && `${r.plots} luống`, r.buildings && `${r.buildings} công trình`].filter(Boolean).join(" và ");
+  toast(`Đã gom ${what}`, { tone: "good", iconId: "gather" });
+  if (r.left) toast(`Kho đã đầy, còn ${r.left} chỗ chưa gom được`, { iconId: "lock" });
+  rewards(r, el ? centerOf(el) : { x: innerWidth / 2, y: innerHeight * 0.55 });
+  return true;
+}
+
 function centerOf(el) {
   const r = el.getBoundingClientRect();
   return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
@@ -833,6 +871,7 @@ document.addEventListener("keydown", (e) => {
   else if (k === "o" || k === "O") panels.orders(G);
   else if (k === "b" || k === "B") panels.shop(G);
   else if (k === "k" || k === "K") panels.barn(G);
+  else if ((k === "g" || k === "G") && F.hasQuickCollect(state)) doQuickCollect($("gather-btn"));
   else if (k === "+" || k === "=") scene.zoomTo(scene.cam.z * 1.25);
   else if (k === "-" || k === "_") scene.zoomTo(scene.cam.z / 1.25);
   else if (k === "Enter" && ui.ghost) placeGhost();
@@ -871,6 +910,7 @@ function updateHud() {
   $("orders-badge").hidden = !ready;
   $("orders-badge").textContent = ready;
   $("gift-btn").hidden = !F.canClaimDaily(state, todayStr());
+  updateGather();
   const fertCount = $("dock").querySelector(".tool[data-tool=fert] .count");
   if (fertCount) fertCount.textContent = F.have(state, "phan-bon");
   // signs on land that could be bought next
@@ -885,6 +925,28 @@ function updateHud() {
     });
     if (near && state.level >= c.level) ui.signs.push({ px, py, ok: state.level >= c.level && state.coins >= c.coins, label: state.level >= c.level ? `${num(c.coins)} xu` : `Cấp ${c.level}` });
   }
+}
+
+/** Gom nhanh is not in the HUD at all below level 10; from there it says what it would gather. */
+function updateGather() {
+  const btn = $("gather-btn");
+  btn.hidden = !F.hasQuickCollect(state);
+  if (btn.hidden) return;
+  const ready = F.quickReady(state);
+  const can = ready.filter((t) => t.room);
+  // Inert rather than `disabled`: it still takes a tap, and the tap says why nothing happened
+  // (a tooltip alone would never reach a phone).
+  btn.setAttribute("aria-disabled", String(!can.length));
+  btn.classList.toggle("off", !can.length);
+  const plots = can.filter((t) => t.kind === "plot").length;
+  const why = ready.length
+    ? `Kho đã đầy — bán bớt hàng rồi gom tiếp (${ready.length} chỗ đang chờ)`
+    : "Chưa có gì để gom";
+  btn.title = can.length
+    ? `Gom nhanh: ${[plots && `${plots} luống`, can.length - plots && `${can.length - plots} công trình`].filter(Boolean).join(" và ")} (G)`
+    : `${why} (G)`;
+  $("gather-badge").hidden = !can.length;
+  $("gather-badge").textContent = can.length;
 }
 
 function tickHud(light, weather) {
@@ -909,6 +971,7 @@ $("trophy-btn").onclick = () => { sfx.click(); panels.achievements(G); };
 $("profile-btn").onclick = () => { sfx.click(); panels.achievements(G); };
 $("settings-btn").onclick = () => { sfx.click(); panels.settings(G); };
 $("gift-btn").onclick = () => { sfx.click(); panels.daily(G, todayStr()); };
+$("gather-btn").onclick = () => { sfx.click(); doQuickCollect($("gather-btn")); };
 
 function applyPrefs() {
   setSound(prefs.sound);

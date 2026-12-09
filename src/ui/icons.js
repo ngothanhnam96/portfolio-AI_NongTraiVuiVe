@@ -238,6 +238,15 @@ const ART = {
     <path d="M32 14 L58 28 L32 42 L6 28z" fill="#8fd16a" stroke="#4f8f2f" stroke-width="2"/>
     <path d="M6 28 v8 L32 50 V42z" fill="#9b6a3c"/><path d="M58 28 v8 L32 50 V42z" fill="#7a5230"/>
     <path d="M38 8 v18" stroke="#7a5230" stroke-width="3"/><path d="M38 8 l12 4 l-12 4z" fill="#e2443a"/>`,
+  gather: `
+    <path d="M20 26 q12 -16 24 0" stroke="#8a5a28" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <circle cx="24" cy="25" r="6.5" fill="#5dbb44" stroke="#3f8a2c" stroke-width="1.5"/>
+    <circle cx="36" cy="23" r="6.5" fill="#f4c84e" stroke="#c9962c" stroke-width="1.5"/>
+    <circle cx="44" cy="27" r="5.5" fill="#e2443a" stroke="#a51d15" stroke-width="1.5"/>
+    <path d="M10 30 q22 -8 44 0 l-5 22 q-17 6 -34 0z" fill="#d2a05c" stroke="#8a5a28" stroke-width="2" stroke-linejoin="round"/>
+    <g stroke="#8a5a28" stroke-width="1.6" fill="none" opacity=".7"><path d="M12 37 q20 6 40 0"/><path d="M13.5 44 q18.5 6 37 0"/></g>
+    <path d="M54 6 l2.4 6.4 l6.4 2.4 l-6.4 2.4 l-2.4 6.4 l-2.4 -6.4 l-6.4 -2.4 l6.4 -2.4z" fill="#ffe27a" stroke="#d9a41c" stroke-width="1.5" stroke-linejoin="round"/>
+    ${shine(20, 35, 7, 2.2, 0)}`,
   sparkle: `<path d="M32 4 l6 20 l20 8 l-20 8 l-6 20 l-6 -20 l-20 -8 l20 -8z" fill="#ffe27a" stroke="#d9a41c" stroke-width="2" stroke-linejoin="round"/>`,
 };
 

@@ -4,7 +4,8 @@
 // nothing here reads Date.now().
 
 import {
-  ACHIEVEMENTS, CROP, CROPS, DECO, DECOR, FACTORIES, FACTORY, ITEMS, NPCS, PEN, PENS, RECIPE, sizeOf,
+  ACHIEVEMENTS, CROP, CROPS, DECO, DECOR, FACTORIES, FACTORY, FACTORY_SLOT_BONUS, ITEMS, NPCS, PEN, PENS,
+  QUICK_LEVEL, RECIPE, sizeOf,
 } from "./data.js";
 import { hash01, pick, rand } from "./rng.js";
 import { cleanName } from "./text.js";
@@ -21,6 +22,7 @@ export const PEST_CHANCE_SCARED = 0.03; // a scarecrow within 2 tiles keeps most
 export const WATER_BOOST = 0.25;
 export const FERT_BOOST = 0.25;
 export const START_PARCELS = [5, 6, 9, 10];
+export const STACK_MAX = 99999; // the barn holds at most this many of one item (a save holds no more)
 
 // ------------------------------------------------------------------------------ levels
 
@@ -46,6 +48,17 @@ export function tillCost(state) {
 
 export function orderSlots(level) {
   return level >= 8 ? 5 : level >= 4 ? 4 : 3;
+}
+
+/**
+ * How many items a workshop can hold in its queue. Derived, never stored: `craft()` and the
+ * workshop panel both read this, so the rule and the screen can never disagree.
+ */
+export function factorySlots(state, shop) {
+  // Takes a workshop on the farm, its definition, or its type id.
+  const def = FACTORY.get(typeof shop === "string" ? shop : shop?.type ?? shop?.id) ?? (shop?.slots != null ? shop : null);
+  if (!def) return 0;
+  return def.slots + (state.level >= QUICK_LEVEL ? FACTORY_SLOT_BONUS : 0);
 }
 
 export function expandCost(state) {
@@ -481,7 +494,7 @@ export function craft(state, id, recipeId) {
   const r = RECIPE.get(recipeId);
   if (!r || !def.recipes.includes(recipeId)) return fail("Xưởng này không làm món đó.");
   if (r.level > state.level) return fail(`${r.name} mở khóa ở cấp ${r.level}.`);
-  if (shop.queue.length >= def.slots) return fail("Hàng chờ đã đầy.");
+  if (shop.queue.length >= factorySlots(state, def)) return fail("Hàng chờ đã đầy.");
   if (!take(state, r.needs)) return fail(`Thiếu nguyên liệu cho ${r.name}.`);
   shop.queue.push({ recipe: recipeId, left: r.time * 1000 });
   return { ok: true };
@@ -513,6 +526,96 @@ export function collect(state, id) {
     return { ok: true, items: Object.entries(counts), ...gain(state, { xp }) };
   }
   return fail("Chưa có gì để thu.");
+}
+
+// ------------------------------------------------------------- quick collect (from level 10)
+
+export function hasQuickCollect(state) {
+  return state.level >= QUICK_LEVEL;
+}
+
+/** What a plot, pen or workshop would give if it were collected this moment, or null. */
+export function pendingItems(state, obj) {
+  if (obj.kind === "plot") {
+    if (!isRipe(obj.crop)) return null;
+    const crop = CROP.get(obj.crop.id);
+    return [[crop.id, crop.yield + (obj.crop.fert ? 1 : 0)]];
+  }
+  if (obj.kind === "pen") return obj.ready > 0 ? [[PEN.get(obj.type).product, obj.ready]] : null;
+  if (obj.kind === "factory") {
+    if (!obj.done.length) return null;
+    const counts = new Map();
+    for (const r of obj.done) counts.set(r, (counts.get(r) ?? 0) + 1);
+    return [...counts];
+  }
+  return null;
+}
+
+/** Does the barn have room for these items without any stack passing STACK_MAX? */
+export function fits(state, items) {
+  return items.every(([id, n]) => have(state, id) + n <= STACK_MAX);
+}
+
+/**
+ * Everything one quick collect would gather right now: every ripe crop, and every pen and
+ * workshop with something waiting. `room` is false when the barn could not hold that lot.
+ * The UI reads this to label the button and to switch it off when there is nothing to do.
+ */
+export function quickReady(state) {
+  const out = [];
+  for (const obj of state.objects) {
+    const items = pendingItems(state, obj);
+    if (items) out.push({ id: obj.id, kind: obj.kind, items, room: fits(state, items) });
+  }
+  return out;
+}
+
+/**
+ * Gather the whole farm in one action (level 10 and up). It runs the ordinary `harvest()` and
+ * `collect()` for each target, so yields, XP, coins, stats, order progress and achievements
+ * come out exactly as a manual pass over the same farm.
+ *
+ * Partial collection: anything whose items would push a stack past STACK_MAX is left exactly
+ * where it is — still ripe, still waiting — and counted in `left`. Nothing is ever destroyed.
+ *
+ * Returns a summary for the screen: how many plots and buildings were emptied, the totals
+ * gained, and `picks` (one entry per plot or building, in farm order) so the UI can stagger
+ * its effects into a sweep.
+ */
+export function quickCollect(state) {
+  if (!hasQuickCollect(state)) return fail(`Gom nhanh mở khóa ở cấp ${QUICK_LEVEL}.`);
+  const ready = quickReady(state);
+  if (!ready.length) return fail("Chưa có gì để gom.");
+  const picks = [];
+  const totals = new Map();
+  const levels = [];
+  let plots = 0;
+  let buildings = 0;
+  let coins = 0;
+  let xp = 0;
+  let left = 0;
+  for (const target of ready) {
+    // Checked again here: every pick fills the barn a little more.
+    if (!fits(state, target.items)) {
+      left++;
+      continue;
+    }
+    const r = target.kind === "plot" ? harvest(state, target.id) : collect(state, target.id);
+    if (!r.ok) {
+      left++;
+      continue;
+    }
+    const items = r.items ?? [[r.item, r.n]];
+    for (const [id, n] of items) totals.set(id, (totals.get(id) ?? 0) + n);
+    if (target.kind === "plot") plots++;
+    else buildings++;
+    coins += r.coins ?? 0;
+    xp += r.xp ?? 0;
+    if (r.levels) levels.push(...r.levels);
+    picks.push({ id: target.id, kind: target.kind, items });
+  }
+  if (!picks.length) return fail("Kho đã đầy — bán bớt hàng rồi gom tiếp nhé.");
+  return { ok: true, plots, buildings, left, items: [...totals], picks, coins, xp, levels };
 }
 
 // ------------------------------------------------------------------------------ market
@@ -689,4 +792,4 @@ export function netWorth(state) {
   return state.coins + Object.entries(state.inv).reduce((s, [id, n]) => s + (ITEMS.get(id)?.value ?? 0) * n, 0);
 }
 
-export { DECOR, PENS, FACTORIES, CROPS };
+export { DECOR, PENS, FACTORIES, CROPS, QUICK_LEVEL, FACTORY_SLOT_BONUS };

@@ -180,6 +180,9 @@ input { font: inherit; }
   box-shadow: 0 2px 6px rgba(160, 30, 20, 0.3);
 }
 .side-btn.gift { background: linear-gradient(180deg, #fff6d6, #ffe08a); }
+.side-btn.gather { background: linear-gradient(180deg, #f6ffe8, #d6f2ac); }
+.side-btn.off { filter: grayscale(0.8) brightness(1.02); opacity: 0.68; }
+.side-btn.off:hover { transform: none; }
 
 .zoom { position: absolute; left: 14px; bottom: calc(118px + var(--safe-b)); z-index: 5; display: flex; flex-direction: column; gap: 10px; }
 
@@ -388,6 +391,8 @@ input { font: inherit; }
 .slot.busy { background: #fffdf6; border-style: solid; border-color: #f0e2c2; }
 .slot.done { background: #eafbe0; border: 2px solid #a6e07e; color: #2f7a1f; }
 .slot .progress { width: 100%; height: 10px; }
+.slots.many { gap: 8px; }
+.slots.many .slot { font-size: 12px; padding: 6px 4px; }
 .recipe { display: grid; grid-template-columns: 56px 1fr auto; gap: 10px; align-items: center; padding: 10px; border-radius: 18px; background: #fffdf6; border: 2px solid #f0e2c2; box-shadow: 0 3px 0 #e6d3a8; }
 .recipe > .pi { width: 56px; height: 56px; }
 .recipe h3 { margin: 0; font-size: 16px; }
@@ -422,6 +427,7 @@ input { font: inherit; }
 @keyframes bob { 50% { transform: translateY(-6px) rotate(-3deg); } }
 .unlocks { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
 .unlocks .card { width: 100px; padding: 6px; }
+.unlocks .card.wide { width: 150px; }
 .unlocks .card img { width: 80px; height: 64px; }
 .unlocks .card .pi.big { width: 48px; height: 48px; }
 .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 12px 0; }
@@ -508,6 +514,9 @@ input { font: inherit; }
   .side-btn { width: 50px; height: 50px; padding: 0; border-radius: 16px; justify-content: center; }
   .side-btn .pi { width: 32px; height: 32px; }
   .side-btn small { display: none; }
+  .slots.many { gap: 5px; }
+  .slots.many .slot { min-height: 62px; font-size: 11px; padding: 4px 2px; }
+  .slots.many .slot .pi { width: 26px; height: 26px; }
   .time-pill #time-text { display: none; }
   .time-pill { padding: 0 6px; }
   .zoom { left: 8px; bottom: calc(110px + var(--safe-b)); }

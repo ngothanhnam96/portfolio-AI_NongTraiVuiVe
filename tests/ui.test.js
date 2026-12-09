@@ -21,7 +21,7 @@ function assertWellFormed(svg, what) {
 
 test("every item, tool and HUD icon exists and is well-formed SVG", () => {
   for (const id of ITEMS.keys()) assert.ok(hasIcon(id), `no icon for ${id}`);
-  for (const id of ["hand", "hoe", "seed", "water", "fert", "move", "coin", "xp", "orders", "shop", "barn", "trophy", "gift", "gear", "sun", "moon", "cloud", "rain", "bug", "drop", "land", "lock", "clock", "sparkle"]) {
+  for (const id of ["hand", "hoe", "seed", "water", "fert", "move", "coin", "xp", "orders", "shop", "barn", "trophy", "gift", "gear", "sun", "moon", "cloud", "rain", "bug", "drop", "land", "lock", "clock", "sparkle", "gather"]) {
     assert.ok(hasIcon(id), `no icon ${id}`);
   }
   for (const id of ICON_IDS) assertWellFormed(icon(id), id);

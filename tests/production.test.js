@@ -67,11 +67,13 @@ test("a pen must be collected before it is fed again", () => {
 test("workshops run their queue in order, carry spare time to the next item, and stop at the slot limit", () => {
   const s = rich();
   const mill = place(s, "coi-xay");
+  const cap = F.factorySlots(s, FACTORY.get("coi-xay")); // 5 for this level-20 farm
   s.inv.lua = 99;
   s.inv.ngo = 99;
   assert.ok(F.craft(s, mill.id, "bot-gao").ok);
   assert.ok(F.craft(s, mill.id, "cam").ok);
   assert.ok(F.craft(s, mill.id, "bot-gao").ok);
+  while (mill.queue.length < cap) assert.ok(F.craft(s, mill.id, "cam").ok, "up to the slot limit");
   assert.equal(F.craft(s, mill.id, "cam").ok, false, "queue full");
   assert.equal(F.have(s, "lua"), 99 - 6);
   const t1 = RECIPE.get("bot-gao").time * 1000, t2 = RECIPE.get("cam").time * 1000;
@@ -79,7 +81,7 @@ test("workshops run their queue in order, carry spare time to the next item, and
   assert.deepEqual(mill.done, ["bot-gao"]);
   F.advance(s, 1 + t1);
   assert.deepEqual(mill.done, ["bot-gao", "cam", "bot-gao"]);
-  assert.equal(mill.queue.length, 0);
+  assert.equal(mill.queue.length, cap - 3, "the rest of the queue is still running");
   const r = F.collect(s, mill.id);
   assert.ok(r.ok);
   assert.equal(F.have(s, "bot-gao"), 2);

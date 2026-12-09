@@ -43,6 +43,7 @@ SVG). The sound effects and the pentatonic tune are synthesised with WebAudio.
 | 💧 Tưới (4) | Water a plot: the crop grows 25% faster |
 | 🧺 Bón (5) | Fertilise: 25% faster and one extra crop |
 | ✥ Sắp xếp (6) | Move buildings and decorations, or sell a decoration back |
+| ✨ Gom nhanh (G) | **From level 10:** harvest every ripe plot and collect every ready pen and workshop in one action |
 
 Drag across plots with a tool to work a whole row at once. Drag empty ground to pan, and use
 the wheel, a pinch or + − to zoom.
@@ -53,13 +54,17 @@ the wheel, a pinch or + − to zoom.
   scarecrow keeps most of them away. Weeds and stones pop up on free grass.
 - **Animals:** a chicken coop, a duck pond, a buffalo shed (which gives fertiliser) and a fish
   pond. Feed them all at once, wait, then collect.
-- **Workshops:** a rice mill, a bakery and a sugarcane-juice cart, each with a 3-item queue.
-  They make 9 recipes: rice flour, bran, sugar, bánh xèo, sweet-potato cake, pumpkin cake,
-  sugarcane juice and two smoothies.
+- **Workshops:** a rice mill, a bakery and a sugarcane-juice cart, each with a 3-item queue
+  that grows to 5 at level 10. They make 9 recipes: rice flour, bran, sugar, bánh xèo,
+  sweet-potato cake, pumpkin cake, sugarcane juice and two smoothies.
 - **Orders:** six villagers post orders. Every order can be made with what the farm already
   has, and pays about 1.4 times the market price.
 - **Growing the farm:** 20 levels unlock crops, buildings, decorations, more plots and more
   order slots. Land grows in 4 × 4 parcels next to what you own.
+- **At level 10:** a **Gom nhanh** button appears in the HUD and sweeps the whole farm in one
+  action, and every workshop queue widens from 3 slots to 5. The button is not in the HUD
+  before then. If the barn could not hold a lot (99.999 of one item is the limit), that plot
+  or building is left exactly as it was and the game says how many were left.
 - **Rewards:** a daily gift with a 7-day streak, and 12 achievements.
 - **Saving:** everything saves automatically. Crops keep growing while you are away, up to 8
   hours, and a welcome-back card sums up what happened.
@@ -68,7 +73,7 @@ the wheel, a pinch or + − to zoom.
 
 ```bash
 npm start    # http://127.0.0.1:5173  (PORT=… to change)
-npm test     # 49 tests, about 8 seconds, no dependencies
+npm test     # 61 tests, about 8 seconds, no dependencies
 ```
 
 | URL | Opens |
@@ -97,7 +102,11 @@ npm test     # 49 tests, about 8 seconds, no dependencies
   give byte-for-byte the same farm, and the same seed and actions replay exactly.
 - **Saves:** a played farm round-trips exactly. Junk saves start fresh, and tampered saves are
   repaired: numbers clamped, unknown things dropped, overlaps removed, and the level
-  recomputed from the XP.
+  recomputed from the XP. Saves written before the wider queue still load, a full 5-item queue
+  round-trips, and a queue longer than the level allows is clamped.
+- **Level 10:** a quick collect gathers exactly what a manual pass over the same farm gathers
+  (same coins, XP, items, stats). A stack that would overflow is left standing and reported.
+  The button is locked below level 10, and the queue cap is 3 there and 5 from level 10.
 - **A bot plays the real rules:**
   - On 4 seeds it climbs from level 1 to level 8 within 3 hours, using every system.
   - It cannot reach level 10 in its first hour.

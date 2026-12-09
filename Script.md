@@ -77,6 +77,10 @@ Point to each part as you speak:
 - **Orders:** open the orders board.
   > "The villagers post orders, and every order can be made with what your farm has. That's
   > what keeps people coming back."
+- **Gom nhanh** (on a farm at level 10 or above): tap the basket button on the right.
+  > "Later on, when the farm is big, one button harvests every ripe plot and empties every pen
+  > and workshop. It sweeps across the fields, field by field, so you still see everything you
+  > earned. From the same level every workshop queue widens from three slots to five."
 
 ---
 
@@ -118,8 +122,8 @@ glow.
 | "Is it heavy?" | No dependencies, no build step, no image or sound files. The art is drawn in code and the sound is synthesised, so the whole game loads in a moment. |
 | "Will players come back?" | Crops grow while they're away (up to 8 hours), there's a daily gift with a 7-day streak, 20 levels of unlocks, 12 achievements and orders that never run dry. |
 | "Is the economy balanced?" | A bot plays the real rules in tests. It reaches level 8 in 3 hours of perfect play and can't reach level 10 in its first hour. Other tests check that no sequence of actions makes free money, and that every order can be filled. |
-| "How do we know it works?" | 49 automated tests cover growth, animals, workshops, orders, the economy, offline time, saves and the UI. Every change is tested in CI before it's published. |
-| "Can people play with a keyboard?" | Yes: 1–6 pick a tool, O B K open orders, shop and barn, the arrows pan, + − zoom and Esc closes. |
+| "How do we know it works?" | 61 automated tests cover growth, animals, workshops, orders, the economy, offline time, saves and the UI. Every change is tested in CI before it's published. |
+| "Can people play with a keyboard?" | Yes: 1–6 pick a tool, O B K open orders, shop and barn, G gathers the whole farm from level 10, the arrows pan, + − zoom and Esc closes. |
 
 ---
 
@@ -143,6 +147,7 @@ glow.
 > ✨ An isometric farm drawn entirely in code, with day, night and rain
 > 🐔 Animals that peck, paddle and chew, and crops that sway in the wind
 > 🎁 Daily gifts, 20 levels, and a farm that grows while you're away
+> ✨ At level 10, one button gathers the whole farm and the workshop queues grow
 > 📱 Works on phone and desktop, nothing to install
 >
 > Play it here: https://ngothanhnam96.github.io/portfolio-AI_NongTraiVuiVe/

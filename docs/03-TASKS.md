@@ -12,7 +12,8 @@
 - [x] HUD, dock, seed tray, action bar, tooltips, toasts, 11 panels, title screen
 - [x] Tap, swipe-a-tool, pan, pinch, wheel, keyboard; placing and moving with a ghost
 - [x] WebAudio effects and music; settings for sound, music and reduced motion
-- [x] 49 tests including a levelling bot; CI and Pages workflows
+- [x] Level 10: Gom nhanh (the whole farm in one action) and 5-slot workshop queues
+- [x] 61 tests including a levelling bot; CI and Pages workflows
 
 ## Next
 

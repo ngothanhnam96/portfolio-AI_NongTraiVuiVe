@@ -1,9 +1,12 @@
 // The panels that slide up over the farm: orders, shop, barn, pens, workshops, achievements,
 // settings, the daily gift, level ups and the welcome-back card. Each takes the game API `G`.
 
-import { ACHIEVEMENTS, CROPS, DECOR, FACTORIES, FACTORY, GOODS, ITEMS, NPCS, PEN, PENS, RECIPE, RECIPES } from "../core/data.js";
 import {
-  canClaimDaily, canDeliver, countKind, dailyReward, expandCost, have, levelProgress, maxPlots, statValue, xpToReach,
+  ACHIEVEMENTS, CROPS, DECOR, FACTORIES, FACTORY, FEATURES, GOODS, ITEMS, NPCS, PEN, PENS, QUICK_LEVEL, RECIPE, RECIPES,
+} from "../core/data.js";
+import {
+  canClaimDaily, canDeliver, countKind, dailyReward, expandCost, factorySlots, have, levelProgress, maxPlots, statValue,
+  xpToReach,
 } from "../core/farm.js";
 import { duration, esc, num } from "../core/text.js";
 import { cropThumb, thumbnail } from "./art.js";
@@ -194,7 +197,8 @@ export function factoryPanel(G, obj) {
   const o = s.objects.find((x) => x.id === obj.id);
   if (!o) return G.close();
   const def = FACTORY.get(o.type);
-  const slots = Array.from({ length: def.slots }, (_, i) => {
+  const cap = factorySlots(s, def); // the rule's own number, so the screen can never disagree
+  const slots = Array.from({ length: cap }, (_, i) => {
     const q = o.queue[i];
     if (!q) return `<div class="slot">Trống</div>`;
     const r = RECIPE.get(q.recipe);
@@ -207,15 +211,16 @@ export function factoryPanel(G, obj) {
   const recipes = def.recipes.map((id) => {
     const r = RECIPE.get(id);
     const locked = r.level > s.level;
-    const can = !locked && r.needs.every(([i, n]) => have(s, i) >= n) && o.queue.length < def.slots;
+    const can = !locked && r.needs.every(([i, n]) => have(s, i) >= n) && o.queue.length < cap;
     return `<div class="recipe${locked ? " locked" : ""}">${pi(id)}<div><h3>${esc(r.name)} <small class="price">${pi("clock")}${duration(r.time * 1000)}</small></h3>
       ${locked ? `<p>Mở khóa ở cấp ${r.level}</p>` : needs(G, r.needs)}</div>
       <button class="btn small" data-craft="${id}" ${can ? "" : "disabled"}>Làm</button></div>`;
   }).join("");
   G.sheet(`${head(G, { iconId: "shop", title: def.name, sub: def.blurb, tone: "sun" })}
     <div class="sheet-body">
-      <div class="panel-hero"><img src="${thumb("factory", o.type)}" alt=""><div><p>Xếp tối đa ${def.slots} món vào hàng chờ. Làm xong thì chạm để thu.</p></div></div>
-      <div class="slots">${slots}</div>${done}
+      <div class="panel-hero"><img src="${thumb("factory", o.type)}" alt=""><div><p>Xếp tối đa ${cap} món vào hàng chờ. Làm xong thì chạm để thu.</p>
+        ${s.level < QUICK_LEVEL ? `<p>Lên cấp ${QUICK_LEVEL}: hàng chờ rộng ra ${factorySlots({ level: QUICK_LEVEL }, def)} chỗ.</p>` : ""}</div></div>
+      <div class="slots${cap > def.slots ? " many" : ""}">${slots}</div>${done}
       <div class="list">${recipes}</div>
     </div>`, {
     refresh: () => factoryPanel(G, o),
@@ -255,7 +260,7 @@ export function settings(G) {
       <label class="setting" style="flex-direction:column;align-items:stretch">Tên nông trại
         <input class="field" id="rename" maxlength="18" value="${esc(G.state.name)}" placeholder="Nông trại của bạn"></label>
       ${sw("sound", "Hiệu ứng âm thanh")}${sw("music", "Nhạc nền")}${sw("reduced", "Giảm chuyển động")}
-      <p class="setting" style="border:0;color:var(--muted);font-size:14px">Phím tắt: 1–6 chọn dụng cụ · O đơn hàng · B cửa hàng · K kho · mũi tên / WASD di chuyển · + − phóng to · Esc đóng</p>
+      <p class="setting" style="border:0;color:var(--muted);font-size:14px">Phím tắt: 1–6 chọn dụng cụ · O đơn hàng · B cửa hàng · K kho${G.state.level >= QUICK_LEVEL ? " · G gom nhanh" : ""} · mũi tên / WASD di chuyển · + − phóng to · Esc đóng</p>
       <div class="actions"><button class="btn berry small" data-reset>Làm lại từ đầu</button></div>
     </div>`, {
     on: {
@@ -313,12 +318,13 @@ export function levelUp(G, levels) {
     ...FACTORIES.filter((c) => levels.includes(c.level)).map((c) => ({ img: thumb("factory", c.id), name: c.name })),
     ...DECOR.filter((c) => levels.includes(c.level)).map((c) => ({ img: thumb("decor", c.id), name: c.name })),
     ...RECIPES.filter((r) => levels.includes(r.level)).map((r) => ({ icon: r.id, name: r.name })),
+    ...FEATURES.filter((f) => levels.includes(f.level)).map((f) => ({ icon: f.icon, name: f.name, note: f.note })),
   ];
   G.sheet(`${head(G, { iconId: "xp", title: "Lên cấp", sub: `Thưởng ${levels.reduce((t, l) => t + 20 * l, 0)} xu`, tone: "sun" })}
     <div class="sheet-body center">
       <div class="big-burst"><b>${lvl}</b></div>
       <p>Thêm luống đất: tối đa <b>${maxPlots(lvl)}</b> luống.</p>
-      ${fresh.length ? `<p><b>Mở khóa mới</b></p><div class="unlocks">${fresh.map((f) => `<div class="card">${f.img ? `<img src="${f.img}" alt="">` : pi(f.icon, "pi big")}<p><b>${esc(f.name)}</b></p></div>`).join("")}</div>` : ""}
+      ${fresh.length ? `<p><b>Mở khóa mới</b></p><div class="unlocks">${fresh.map((f) => `<div class="card${f.note ? " wide" : ""}">${f.img ? `<img src="${f.img}" alt="">` : pi(f.icon, "pi big")}<p><b>${esc(f.name)}</b></p>${f.note ? `<p>${esc(f.note)}</p>` : ""}</div>`).join("")}</div>` : ""}
       <div class="actions"><button class="btn sun" data-close>Tuyệt vời</button></div>
     </div>`, { celebrate: true });
 }

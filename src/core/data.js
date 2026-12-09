@@ -83,6 +83,18 @@ export const DECOR = [
   { id: "hoa-giay", name: "Giàn hoa giấy", level: 6, cost: 40 },
 ];
 
+// Level 10 unlocks no new crop or building, so it is where the two whole-farm comforts land:
+// gathering the farm in one tap, and a longer queue in every workshop.
+export const QUICK_LEVEL = 10;
+export const FACTORY_SLOT_BONUS = 2; // 3 slots → 5 from QUICK_LEVEL on
+const WIDE_QUEUE = Math.max(...FACTORIES.map((f) => f.slots)) + FACTORY_SLOT_BONUS;
+
+// Unlocks that are rules rather than things, so the level-up card can announce them too.
+export const FEATURES = [
+  { id: "gom-nhanh", level: QUICK_LEVEL, icon: "gather", name: "Gom nhanh", note: "Thu cả nông trại trong một nhịp" },
+  { id: "hang-cho", level: QUICK_LEVEL, icon: "shop", name: "Hàng chờ rộng hơn", note: `Mỗi xưởng xếp được ${WIDE_QUEUE} món` },
+];
+
 export const NPCS = [
   { id: "ba-tu", name: "Bà Tư", line: "Cháu ơi, bà cần ít đồ nấu cơm chiều." },
   { id: "chu-ba", name: "Chú Ba", line: "Quán chú hết hàng rồi, giúp chú với!" },

@@ -33,8 +33,11 @@ src/ui/
   waters every growing crop.
 - **Pens:** feeding takes food × animals and starts a timer. The animals counted at feeding
   time produce `amount` each.
-- **Workshops:** a queue of up to 3 items. Spare time carries over to the next item, and
-  finished items wait to be collected.
+- **Workshops:** a queue of up to `factorySlots(state, def)` items — the definition's 3 plus 2
+  from level 10. The cap is derived, never stored, so `craft()` and the workshop panel always
+  agree. Spare time carries over to the next item, and finished items wait to be collected.
+  A save's queue is clamped to the cap the save's own level allows, so an old 3-item save and a
+  level-10 5-item save both load whole.
 - **Orders:**
   - `producible(state)` is the set of things the farm can make today: unlocked crops, plus
     products of owned pens whose food is producible, plus recipes of owned workshops whose
@@ -44,6 +47,19 @@ src/ui/
   - A delivered order brings a new customer after 20 s; a skipped one after 60 s.
 - **Levels:** `xpToReach(L) = 40 (L − 1)^2.1`. Each level pays 20 × level coins. Plots allowed
   = 6 + 2 (L − 1). Order slots go 3 → 4 at level 4 → 5 at level 8.
+- **Level 10 (`QUICK_LEVEL`)** unlocks no new crop or building, so it carries the two
+  whole-farm comforts, announced on the level-up card from `FEATURES` like any other unlock:
+  - **Gom nhanh:** `quickReady(state)` lists every ripe plot and every pen or workshop with
+    something waiting; `quickCollect(state)` walks that list through the ordinary `harvest()`
+    and `collect()`, so yields, XP, coins, stats, order progress and achievements come out
+    exactly as a manual pass. It returns `{ plots, buildings, items, picks, left, xp, levels }`.
+    *Partial collection:* a lot that would push a stack past `STACK_MAX` (99,999, the most a
+    save can hold) is left untouched — still ripe, still waiting — and counted in `left`, which
+    the screen reports. Nothing is ever destroyed. With nothing at all collectable the action
+    fails with the reason, like every other refused action.
+  - **Wider queues:** every workshop goes from 3 slots to 5 (`FACTORY_SLOT_BONUS`). Five is
+    enough for a workshop to cover a whole order in one visit without turning it into a
+    fire-and-forget machine, and it still fits the panel's slot row at phone width.
 - **Land:** 16 × 16 tiles in 4 × 4 parcels, starting with the middle four. A parcel must touch
   owned land. It costs 120 × 1.5^(n − 4) coins and needs level 2 + (n − 4).
 
@@ -64,6 +80,11 @@ src/ui/
   Night adds lantern, window and oven glows plus fireflies with `lighter` blending. Sun rays
   and a warm under-glow are added with `screen`. Rain adds streaks and splashes and greys the
   tint.
+- **Gom nhanh's sweep:** the rules gather in one step, then the screen plays each plot and
+  building a beat apart (the gap shrinks so the whole sweep lands inside 1.5 s), with fewer
+  particles and flyers per pick on a big farm. So it reads as a sweep across the fields rather
+  than a silent jump, and no frame carries every burst. With reduced motion the whole sweep
+  lands at once, like every other effect.
 - **Feedback:** canvas particles (leaf, spark, drop, dust, soil, smoke, floating text);
   squash-and-stretch on planted, built and tapped objects; DOM icons that fly in an arc to the
   coin pill, avatar or barn and bump it; confetti for level-ups and land.
@@ -83,4 +104,6 @@ src/ui/
 - **Phones:**
   - Panels become bottom sheets, and the side buttons drop their labels.
   - The weather pill shows only its icon, and the dock keeps all six tools.
+  - A workshop with more than three slots gets the `many` row: tighter gaps and smaller icons,
+    so five slots still fit side by side in a bottom sheet.
   - Swiping a tool across plots works with one thumb.

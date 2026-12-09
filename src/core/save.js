@@ -3,7 +3,7 @@
 // null so the game starts fresh instead of crashing.
 
 import { ACHIEVEMENTS, CROP, DECO, FACTORY, ITEMS, NPCS, PEN, RECIPE, sizeOf } from "./data.js";
-import { MAP, MAX_LEVEL, PARCELS, START_PARCELS, orderSlots, refillOrders, xpToReach } from "./farm.js";
+import { MAP, MAX_LEVEL, PARCELS, START_PARCELS, factorySlots, orderSlots, refillOrders, xpToReach } from "./farm.js";
 import { cleanName } from "./text.js";
 
 export const VERSION = 1;
@@ -59,7 +59,8 @@ export function restore(raw) {
   const unlocked = (x, y) => x >= 0 && y >= 0 && x < MAP && y < MAP && s.parcels[Math.floor(y / 4) * PARCELS + Math.floor(x / 4)];
   let maxId = 0;
   for (const o of data.objects) {
-    const obj = cleanObject(o);
+    // The level is already settled above, so a queue is clamped to the slots that level allows.
+    const obj = cleanObject(o, s.level);
     if (!obj) continue;
     const size = sizeOf(obj);
     const tiles = [];
@@ -96,7 +97,7 @@ export function restore(raw) {
   return s;
 }
 
-function cleanObject(o) {
+function cleanObject(o, level) {
   if (!isObj(o)) return null;
   const id = int(o.id, 1, 1e9, 0);
   const x = int(o.x, 0, MAP - 1, -1);
@@ -138,7 +139,7 @@ function cleanObject(o) {
       if (!def) return null;
       const queue = (Array.isArray(o.queue) ? o.queue : [])
         .filter((q) => isObj(q) && def.recipes.includes(q.recipe))
-        .slice(0, def.slots)
+        .slice(0, factorySlots({ level }, def))
         .map((q) => ({ recipe: q.recipe, left: num(q.left, 0, RECIPE.get(q.recipe).time * 1000, 0) }));
       const done = (Array.isArray(o.done) ? o.done : []).filter((r) => def.recipes.includes(r)).slice(0, 99);
       return { ...base, type: o.type, queue, done };

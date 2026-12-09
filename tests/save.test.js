@@ -63,6 +63,44 @@ test("a tampered save is repaired: numbers clamped, unknown things dropped, over
   assert.ok(r.nextId > 905);
 });
 
+test("a save written before the wider queue still loads, and can fill the new slots", () => {
+  // What a level-10 player's save looked like when every workshop had only three slots.
+  const s = F.newGame({ seed: 12, now: 0 });
+  s.coins = 1e6;
+  F.addXp(s, F.xpToReach(10));
+  const spot = F.findFreeSpot(s, 2);
+  const built = F.build(s, "coi-xay", spot.x, spot.y);
+  assert.ok(built.ok, built.reason);
+  const mill = s.objects.find((o) => o.id === built.id);
+  s.inv.lua = 99;
+  for (let i = 0; i < 3; i++) assert.ok(F.craft(s, mill.id, "bot-gao").ok);
+  const data = JSON.parse(serialize(s));
+  // An old save holds nothing about slots: the cap has always come from the rules, not the file.
+  const r = restore(data);
+  const back = r.objects.find((o) => o.type === "coi-xay");
+  assert.equal(back.queue.length, 3, "the three old items are all still queued");
+  assert.ok(F.craft(r, back.id, "bot-gao").ok, "and level 10 can add the two new ones");
+  assert.ok(F.craft(r, back.id, "bot-gao").ok);
+  assert.equal(F.craft(r, back.id, "bot-gao").ok, false);
+  assert.equal(back.queue.length, F.factorySlots(r, "coi-xay"));
+});
+
+test("a queue longer than the level allows is clamped on load", () => {
+  const s = F.newGame({ seed: 13, now: 0 });
+  s.coins = 1e6;
+  F.addXp(s, F.xpToReach(9));
+  const spot = F.findFreeSpot(s, 2);
+  F.build(s, "coi-xay", spot.x, spot.y);
+  const data = JSON.parse(serialize(s));
+  const mill = data.objects.find((o) => o.type === "coi-xay");
+  mill.queue = Array.from({ length: 5 }, () => ({ recipe: "bot-gao", left: 60e3 }));
+  assert.equal(restore(data).objects.find((o) => o.type === "coi-xay").queue.length, 3, "level 9 holds three");
+  data.xp = F.xpToReach(10);
+  const ten = restore(data);
+  assert.equal(ten.level, 10);
+  assert.equal(ten.objects.find((o) => o.type === "coi-xay").queue.length, 5, "level 10 holds all five");
+});
+
 test("two buildings of a kind in a save keep only the first", () => {
   const s = F.newGame({ seed: 3, now: 0 });
   const data = JSON.parse(serialize(s));
