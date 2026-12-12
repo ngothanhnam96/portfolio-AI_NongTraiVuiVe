@@ -123,3 +123,17 @@ stamped in the middle of every one. Read at a distance it looked like fabric, no
   the farm sits in a picture instead of running off the edges of the screen.
 
 `mix()` returns hex now, so one mix can be fed straight into the next.
+
+## The harvest
+
+Picking a ripe plot is the thing the player does most, so it carries the most weight.
+
+- A ring of light opens on the ground, flattened to the isometric grid, with a short pool of
+  light inside it. The plot answers back instead of only the crop moving.
+- The crop leaves the ground fast and slows at the top, like something thrown, and the shadow it
+  left shrinks as it climbs.
+- Harvests within 1.4 s of each other count as one run: the sound climbs a semitone a pick, the
+  ring opens wider, more leaves fly, and the `+n` grows.
+- From the third pick a word comes up high over the field — *Ngon!*, *Tay thoăn thoắt!*,
+  *Bội thu!*, *Cả cánh đồng!* — placed well above the plots so it never sits on the numbers.
+- Reduced motion keeps all of it, shorter and with a third of the particles.

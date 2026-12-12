@@ -72,9 +72,11 @@ export const sfx = {
     tone(420, 0.12, { type: "sine", vol: 0.35, slide: 2.2 });
     tone(880, 0.1, { type: "triangle", vol: 0.12, delay: 0.05 });
   }),
-  harvest: S(() => {
-    tone(523, 0.12, { type: "triangle", vol: 0.25 });
-    tone(784, 0.16, { type: "triangle", vol: 0.22, delay: 0.07 });
+  // step climbs with a run of harvests, so a good streak sounds like one
+  harvest: S((step = 0) => {
+    const k = 2 ** (Math.min(7, step) / 12);
+    tone(523 * k, 0.12, { type: "triangle", vol: 0.25 });
+    tone(784 * k, 0.16, { type: "triangle", vol: 0.22, delay: 0.07 });
     noise(0.12, { vol: 0.12, freq: 2600 });
   }),
   plant: S(() => {

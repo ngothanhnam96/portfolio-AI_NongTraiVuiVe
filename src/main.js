@@ -237,16 +237,30 @@ function afterAction() {
 
 const T = (o) => ({ x: o.x + 0.5, y: o.y + 0.5 });
 
+/**
+ * Harvests in quick succession read as one run: the sound climbs, the ring of
+ * light opens wider, and from the third one a word comes up over the field.
+ */
+const CHAIN_WORDS = [[3, "Ngon!"], [5, "Tay thoăn thoắt!"], [8, "Bội thu!"], [12, "Cả cánh đồng!"]];
+let chain = 0;
+let chainAt = 0;
+
 function doHarvest(o) {
   const id = o.crop.id;
   const r = act(F.harvest, o.id);
   if (!r.ok) return false;
   const t = performance.now();
+  chain = t - chainAt < 1400 ? chain + 1 : 1;
+  chainAt = t;
+  const heat = Math.min(1, (chain - 1) / 8);
   scene.popCrop(o.x, o.y, id, t);
-  scene.burst(o.x + 0.5, o.y + 0.5, 20, "leaf", 10);
-  scene.burst(o.x + 0.5, o.y + 0.5, 30, "spark", 6);
-  scene.text(o.x + 0.5, o.y + 0.5, 60, `+${r.n}`, "#fff6b0");
-  sfx.harvest();
+  scene.ring(o.x + 0.5, o.y + 0.5, { max: 66 + heat * 34, life: 0.5 + heat * 0.14 });
+  scene.burst(o.x + 0.5, o.y + 0.5, 20, "leaf", 10 + Math.round(heat * 8));
+  scene.burst(o.x + 0.5, o.y + 0.5, 30, "spark", 6 + Math.round(heat * 6));
+  scene.text(o.x + 0.5, o.y + 0.5, 60, `+${r.n}`, "#fff6b0", 26 + heat * 12);
+  const word = CHAIN_WORDS.filter(([n]) => chain === n).at(-1);
+  if (word) scene.text(o.x + 0.5, o.y + 0.5, 164, word[1], "#ffd45a", 30 + heat * 12);
+  sfx.harvest(chain - 1);
   const from = screenOfObj(o, 40);
   fly(id, from, $("barn-btn"), r.n);
   rewards(r, from);
@@ -346,13 +360,15 @@ function doQuickCollect(el = null) {
       const t = performance.now();
       if (p.kind === "plot") {
         scene.popCrop(o.x, o.y, p.items[0][0], t);
+        scene.ring(o.x + 0.5, o.y + 0.5, { max: few ? 70 : 54 });
         scene.burst(o.x + 0.5, o.y + 0.5, 20, "leaf", few ? 10 : 5);
         scene.text(o.x + 0.5, o.y + 0.5, 60, `+${p.items[0][1]}`, "#fff6b0");
       } else {
         scene.animate(p.id, "bounce", t);
+        scene.ring(o.x + 1, o.y + 1, { max: 92, color: "255,246,196" });
         scene.burst(o.x + 1, o.y + 1, 80, "spark", few ? 12 : 6);
       }
-      if (t - t0 < 60 || i % 3 === 0) sfx.harvest();
+      if (t - t0 < 60 || i % 3 === 0) sfx.harvest(Math.min(7, i));
       const from = screenOfObj(o, p.kind === "plot" ? 40 : 90);
       for (const [item, n] of p.items) fly(item, from, $("barn-btn"), few ? n : Math.min(n, 2));
     }, i * step);

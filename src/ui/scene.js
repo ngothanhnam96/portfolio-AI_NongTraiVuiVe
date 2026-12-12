@@ -52,6 +52,7 @@ export function createScene(canvas) {
   let terrainKey = "";
   const parts = [];
   const pops = [];
+  const rings = [];
   const anims = new Map();
   let reduced = false;
 
@@ -183,14 +184,60 @@ export function createScene(canvas) {
     }
   }
 
-  function text(tx, ty, h, str, color = "#fff") {
+  function text(tx, ty, h, str, color = "#fff", fs = 26) {
     const p = P(tx, ty, h);
-    parts.push({ x: p.x, y: p.y, vx: 0, vy: -55, g: 0, life: 0, max: 1.3, size: 1, color, kind: "text", text: str });
+    parts.push({ x: p.x, y: p.y, vx: 0, vy: -55, g: 0, life: 0, max: 1.3, size: 1, color, kind: "text", text: str, fs });
   }
 
   /** A crop leaping out of its plot when harvested. */
   function popCrop(tx, ty, id, now) {
     pops.push({ tx, ty, id, t0: now });
+  }
+
+  /**
+   * A ring of light opening on the ground, flattened to the isometric grid, with
+   * a short pool of light inside it. This is what gives a harvest its weight:
+   * the plot answers back instead of only the crop moving.
+   */
+  function ring(tx, ty, { color = "255,234,176", max = 74, life = 0.52 } = {}) {
+    rings.push({ p: P(tx, ty), color, max, life: 0, maxLife: reduced ? life * 0.5 : life });
+  }
+
+  function drawRings(dt) {
+    if (!rings.length) return;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    for (let i = rings.length - 1; i >= 0; i--) {
+      const r = rings[i];
+      r.life += dt;
+      const k = r.life / r.maxLife;
+      if (k >= 1) {
+        rings.splice(i, 1);
+        continue;
+      }
+      const rad = 8 + (1 - (1 - k) ** 3) * r.max;
+      if (k < 0.5) {
+        const g = ctx.createRadialGradient(r.p.x, r.p.y, 2, r.p.x, r.p.y, rad);
+        g.addColorStop(0, `rgba(${r.color},${(0.46 * (1 - k * 2)).toFixed(3)})`);
+        g.addColorStop(1, `rgba(${r.color},0)`);
+        ctx.fillStyle = g;
+        ctx.save();
+        ctx.translate(r.p.x, r.p.y);
+        ctx.scale(1, 0.5);
+        ctx.beginPath();
+        ctx.arc(0, 0, rad, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.globalAlpha = (1 - k) ** 1.4 * 0.78;
+      ctx.strokeStyle = `rgb(${r.color})`;
+      ctx.lineWidth = 1.5 + 6 * (1 - k);
+      ctx.beginPath();
+      ctx.ellipse(r.p.x, r.p.y, rad, rad * 0.5, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
   }
 
   function animate(id, kind, now) {
@@ -246,6 +293,7 @@ export function createScene(canvas) {
     for (const o of state.objects) {
       if (o.kind === "plot") soil(ctx, o.x, o.y, !!o.crop?.watered && !isRipe(o.crop));
     }
+    drawRings(1 / 60);
     if (ui.hover && ui.showHover) hoverTile(ui.hover, ui.hoverOk);
 
     // sorted pass
@@ -302,10 +350,17 @@ export function createScene(canvas) {
       }
       ctx.save();
       const c = P(p.tx + 0.5, p.ty + 0.5);
-      ctx.globalAlpha = 1 - k;
-      ctx.translate(c.x, c.y - k * 40);
-      const s = 1 + Math.sin(k * Math.PI) * 0.35;
-      ctx.scale(s, s);
+      // it leaves the ground fast and slows at the top, like something thrown
+      const lift = Math.sin(Math.min(1, k * 1.12) * Math.PI * 0.6) * 56;
+      ctx.globalAlpha = (1 - k) * 0.3;
+      ctx.fillStyle = "#3a2a16";
+      ctx.beginPath();
+      ctx.ellipse(c.x, c.y + 4, 22 * (1 - lift / 110), 9 * (1 - lift / 110), 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1 - k * k;
+      ctx.translate(c.x, c.y - lift);
+      const s = 1 + Math.sin(k * Math.PI) * 0.38;
+      ctx.scale(s, s * (1 + Math.sin(k * Math.PI * 2) * 0.08));
       ctx.translate(-c.x, -c.y);
       crop(ctx, p.tx, p.ty, p.id, 4, t);
       ctx.restore();
@@ -537,9 +592,12 @@ export function createScene(canvas) {
       const k = 1 - p.life / p.max;
       ctx.globalAlpha = Math.min(1, k * 1.6);
       if (p.kind === "text") {
-        ctx.font = "800 26px 'Baloo 2', system-ui, sans-serif";
+        const fs = p.fs ?? 26;
+        // the first moments punch a little past the final size
+        const punch = p.life < 0.16 ? 1 + (1 - p.life / 0.16) * 0.3 : 1;
+        ctx.font = `800 ${(fs * punch).toFixed(1)}px 'Baloo 2', system-ui, sans-serif`;
         ctx.textAlign = "center";
-        ctx.lineWidth = 5;
+        ctx.lineWidth = 5 * punch;
         ctx.strokeStyle = "rgba(60,30,0,.7)";
         ctx.strokeText(p.text, p.x, p.y);
         ctx.fillStyle = p.color;
@@ -721,6 +779,7 @@ export function createScene(canvas) {
     burst,
     text,
     popCrop,
+    ring,
     animate,
     cam,
     resize,
