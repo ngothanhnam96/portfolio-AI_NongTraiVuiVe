@@ -340,6 +340,15 @@ export function createScene(canvas) {
       ctx.fillRect(0, 0, W, H);
       ctx.globalCompositeOperation = "source-over";
     }
+    // the frame settles back at its corners, so the farm sits in a picture
+    ctx.globalCompositeOperation = "multiply";
+    const vig = ctx.createRadialGradient(W * 0.5, H * 0.48, Math.min(W, H) * 0.34, W * 0.5, H * 0.52, Math.max(W, H) * 0.72);
+    vig.addColorStop(0, "rgba(255,255,255,1)");
+    vig.addColorStop(1, `rgba(${184 - night * 60},${196 - night * 70},${170 - night * 40},1)`);
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = "source-over";
+
     return { light, weather };
   }
 

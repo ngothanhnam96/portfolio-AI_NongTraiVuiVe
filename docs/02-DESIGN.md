@@ -107,3 +107,19 @@ src/ui/
   - A workshop with more than three slots gets the `many` row: tighter gaps and smaller icons,
     so five slots still fit side by side in a bottom sheet.
   - Swiping a tool across plots works with one thumb.
+
+## The field is not a quilt
+
+The ground used to be a checkerboard: four greens cycling tile by tile, and the same highlight
+stamped in the middle of every one. Read at a distance it looked like fabric, not land.
+
+- A slow value noise (`patch` in `art.js`) runs over the tile grid, smooth across four or five
+  tiles. Two fields are sampled: a lush one and a drier one at a coarser scale.
+- The tile's own green is drifted towards pale straw where the first field is high and towards a
+  deep leaf green where the second is, so patches of the farm read as sunburnt or lush.
+- The highlight no longer sits in the centre of each tile. It wanders with the noise and changes
+  both its radius and its strength, which breaks the stamped-tile rhythm.
+- The frame closes with a multiply vignette, warm green rather than grey and deeper at night, so
+  the farm sits in a picture instead of running off the edges of the screen.
+
+`mix()` returns hex now, so one mix can be fed straight into the next.

@@ -259,15 +259,40 @@ function paddy(ctx, tx, ty) {
   ctx.stroke();
 }
 
+/**
+ * A field is not a quilt of equal squares. This is a slow value noise over the
+ * tiles — smooth across four or five of them — used to drift the colour of the
+ * grass and to move the highlight about, so patches of the field read as drier
+ * or lusher instead of every tile looking the same.
+ */
+function patch(tx, ty, scale = 4.5, seed = 0) {
+  const fx = tx / scale;
+  const fy = ty / scale;
+  const x0 = Math.floor(fx);
+  const y0 = Math.floor(fy);
+  const u = fx - x0;
+  const v = fy - y0;
+  const su = u * u * (3 - 2 * u);
+  const sv = v * v * (3 - 2 * v);
+  const a = hash01(x0 * 31 + seed, y0 * 17);
+  const b = hash01((x0 + 1) * 31 + seed, y0 * 17);
+  const c = hash01(x0 * 31 + seed, (y0 + 1) * 17);
+  const d = hash01((x0 + 1) * 31 + seed, (y0 + 1) * 17);
+  return (a + (b - a) * su) + ((c + (d - c) * su) - (a + (b - a) * su)) * sv;
+}
+
 function grassTile(ctx, tx, ty, open) {
   const pts = footprint(tx, ty);
   const n = Math.floor(hash01(tx, ty) * 4);
-  const base = GRASS[(tx + ty + n) % 4];
+  const soft = patch(tx, ty);
+  const dry = patch(tx, ty, 7, 91);
+  // the tile's own tone, then drifted towards a drier or a lusher green
+  const base = mix(mix(GRASS[(tx + ty + n) % 4], "#b9cf6a", (soft - 0.5) * 0.5 + 0.25), "#4f9b45", (dry - 0.5) * 0.3 + 0.15);
   fillPoly(ctx, pts, open ? base : mix(base, "#b5c46a", 0.35));
-  // soft highlight toward the top corner
+  // a highlight that wanders with the patch instead of sitting in every tile
   const c = P(tx + 0.5, ty + 0.5);
-  const g = ctx.createRadialGradient(c.x - 10, c.y - 8, 2, c.x, c.y, 60);
-  g.addColorStop(0, "rgba(255,255,220,.16)");
+  const g = ctx.createRadialGradient(c.x + (soft - 0.5) * 34, c.y + (dry - 0.5) * 22, 2, c.x, c.y, 54 + soft * 26);
+  g.addColorStop(0, `rgba(255,255,220,${(0.06 + soft * 0.2).toFixed(3)})`);
   g.addColorStop(1, "rgba(255,255,220,0)");
   fillPoly(ctx, pts, g);
   // tufts and flowers
@@ -339,7 +364,8 @@ export function soil(ctx, tx, ty, wet, wetFade = 1) {
 function mix(a, b, k) {
   const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
   const ch = (s) => Math.round(((pa >> s) & 255) * (1 - k) + ((pb >> s) & 255) * k);
-  return `rgb(${ch(16)},${ch(8)},${ch(0)})`;
+  // hex out, so a mix can be fed straight back into another mix
+  return `#${((ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).padStart(6, "0")}`;
 }
 
 const SPOTS4 = [[0.32, 0.32], [0.68, 0.32], [0.32, 0.68], [0.68, 0.68]];
