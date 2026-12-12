@@ -320,11 +320,14 @@ export function levelUp(G, levels) {
     ...RECIPES.filter((r) => levels.includes(r.level)).map((r) => ({ icon: r.id, name: r.name })),
     ...FEATURES.filter((f) => levels.includes(f.level)).map((f) => ({ icon: f.icon, name: f.name, note: f.note })),
   ];
-  G.sheet(`${head(G, { iconId: "xp", title: "Lên cấp", sub: `Thưởng ${levels.reduce((t, l) => t + 20 * l, 0)} xu`, tone: "sun" })}
+  const bonus = levels.reduce((t, l) => t + 20 * l, 0);
+  const was = lvl - levels.length;
+  G.sheet(`${head(G, { iconId: "xp", title: "Lên cấp", sub: `Thưởng ${bonus} xu`, tone: "sun" })}
     <div class="sheet-body center">
-      <div class="big-burst"><b>${lvl}</b></div>
+      <div class="big-burst stamp"><b data-count="${lvl}" data-from="${was}">${was}</b></div>
+      <p class="prize">${pi("coin")} <b data-count="${bonus}">0</b> xu vào túi</p>
       <p>Thêm luống đất: tối đa <b>${maxPlots(lvl)}</b> luống.</p>
-      ${fresh.length ? `<p><b>Mở khóa mới</b></p><div class="unlocks">${fresh.map((f) => `<div class="card${f.note ? " wide" : ""}">${f.img ? `<img src="${f.img}" alt="">` : pi(f.icon, "pi big")}<p><b>${esc(f.name)}</b></p>${f.note ? `<p>${esc(f.note)}</p>` : ""}</div>`).join("")}</div>` : ""}
+      ${fresh.length ? `<p><b>Mở khóa mới</b></p><div class="unlocks">${fresh.map((f, i) => `<div class="card settle${f.note ? " wide" : ""}" style="--i:${i}">${f.img ? `<img src="${f.img}" alt="">` : pi(f.icon, "pi big")}<p><b>${esc(f.name)}</b></p>${f.note ? `<p>${esc(f.note)}</p>` : ""}</div>`).join("")}</div>` : ""}
       <div class="actions"><button class="btn sun" data-close>Tuyệt vời</button></div>
     </div>`, { celebrate: true });
 }

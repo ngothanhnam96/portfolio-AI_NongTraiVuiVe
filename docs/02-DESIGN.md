@@ -137,3 +137,16 @@ Picking a ripe plot is the thing the player does most, so it carries the most we
 - From the third pick a word comes up high over the field — *Ngon!*, *Tay thoăn thoắt!*,
   *Bội thu!*, *Cả cánh đồng!* — placed well above the plots so it never sits on the numbers.
 - Reduced motion keeps all of it, shorter and with a third of the particles.
+
+## The level-up card
+
+Levelling is the one card the game asks the player to stop and look at, so it arrives instead of
+appearing.
+
+- The new level stamps down from twice its size and settles, and the rays behind it flare open
+  once before falling back to their slow turn.
+- The number rolls from the level before it, so a double level-up is visible as a double.
+- The coin bonus is its own line with a coin icon and counts up to the amount paid.
+- Newly unlocked crops, pens, workshops and features rise in one after another, left to right,
+  90 ms apart.
+- Reduced motion keeps the card and the final numbers, and drops every animation.

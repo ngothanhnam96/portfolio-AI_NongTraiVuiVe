@@ -108,6 +108,30 @@ function fly(iconId, from, target, n = 1) {
   }
 }
 
+/**
+ * A card that celebrates should arrive, not appear. Every [data-count] rolls up
+ * to its value — the level number from the one before it — over ~900 ms.
+ */
+function settle(root) {
+  for (const el of root.querySelectorAll("[data-count]")) {
+    const to = Number(el.dataset.count);
+    const from = Number(el.dataset.from ?? 0);
+    if (!Number.isFinite(to)) continue;
+    if (prefs.reduced) {
+      el.textContent = num(to);
+      continue;
+    }
+    const t0 = performance.now();
+    const ms = 900;
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / ms);
+      el.textContent = num(Math.round(from + (to - from) * (1 - (1 - k) ** 3)));
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+}
+
 function confetti() {
   if (prefs.reduced) return;
   const box = document.createElement("div");
@@ -156,6 +180,7 @@ function openSheet(html, opts = {}) {
   if (opts.celebrate) {
     confetti();
     sfx.level();
+    settle(sheet);
   }
   opts.after?.(sheet);
   if (!reopening) (sheet.querySelector(".btn:not([disabled])") ?? sheet.querySelector(".close"))?.focus({ preventScroll: true });
