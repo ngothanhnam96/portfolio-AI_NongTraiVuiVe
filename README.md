@@ -43,6 +43,7 @@ SVG). The sound effects and the pentatonic tune are synthesised with WebAudio.
 | 💧 Tưới (4) | Water a plot: the crop grows 25% faster |
 | 🧺 Bón (5) | Fertilise: 25% faster and one extra crop |
 | ✥ Sắp xếp (6) | Move buildings and decorations, or sell a decoration back |
+| 💧 Tưới hết (T) | **From level 4:** water every thirsty plot in one tap, free, with the splashes played along the rows |
 | ✨ Gom nhanh (G) | **From level 10:** harvest every ripe plot and collect every ready pen and workshop in one action |
 
 Drag across plots with a tool to work a whole row at once. Drag empty ground to pan, and use
@@ -73,7 +74,7 @@ the wheel, a pinch or + − to zoom.
 
 ```bash
 npm start    # http://127.0.0.1:5173  (PORT=… to change)
-npm test     # 61 tests, about 8 seconds, no dependencies
+npm test     # 66 tests, about 8 seconds, no dependencies
 ```
 
 | URL | Opens |

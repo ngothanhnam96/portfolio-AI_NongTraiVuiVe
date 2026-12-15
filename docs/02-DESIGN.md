@@ -47,6 +47,7 @@ src/ui/
   - A delivered order brings a new customer after 20 s; a skipped one after 60 s.
 - **Levels:** `xpToReach(L) = 40 (L − 1)^2.1`. Each level pays 20 × level coins. Plots allowed
   = 6 + 2 (L − 1). Order slots go 3 → 4 at level 4 → 5 at level 8.
+- **Level 4 (`WATER_ALL_LEVEL`)** adds **Tưới hết**: `thirstyPlots(state)` lists every planted, unripe, dry plot and `waterAll()` sends each through the ordinary `water()`, so there is one rule for what counts as thirsty. It is free, so nothing can run short. The screen splashes plot by plot a beat apart, like the Gom nhanh sweep, and the HUD button shows a badge with the thirsty count and greys out when there is none.
 - **Level 10 (`QUICK_LEVEL`)** unlocks no new crop or building, so it carries the two
   whole-farm comforts, announced on the level-up card from `FEATURES` like any other unlock:
   - **Gom nhanh:** `quickReady(state)` lists every ripe plot and every pen or workshop with

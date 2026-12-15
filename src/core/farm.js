@@ -5,7 +5,7 @@
 
 import {
   ACHIEVEMENTS, CROP, CROPS, DECO, DECOR, FACTORIES, FACTORY, FACTORY_SLOT_BONUS, ITEMS, NPCS, PEN, PENS,
-  QUICK_LEVEL, RECIPE, sizeOf,
+  QUICK_LEVEL, RECIPE, WATER_ALL_LEVEL, sizeOf,
 } from "./data.js";
 import { hash01, pick, rand } from "./rng.js";
 import { cleanName } from "./text.js";
@@ -374,6 +374,33 @@ export function water(state, id) {
   if (plot.crop.watered) return fail("Đất còn ẩm, chưa cần tưới thêm.");
   plot.crop.watered = true;
   return { ok: true, coins: 0, xp: 0 };
+}
+
+export function hasWaterAll(state) {
+  return state.level >= WATER_ALL_LEVEL;
+}
+
+/** Every plot that water() would accept right now: planted, not ripe, not already damp. */
+export function thirstyPlots(state) {
+  return state.objects.filter((o) => o.kind === "plot" && o.crop && !isRipe(o.crop) && !o.crop.watered);
+}
+
+/**
+ * Water the whole farm in one action (level 4 and up). Each plot goes through the ordinary
+ * `water()`, so the rule for what counts as thirsty lives in one place. Watering is free, so
+ * there is nothing to run out of: every thirsty plot is watered. `ids` is in farm order so the
+ * screen can stagger its splashes into a sweep.
+ */
+export function waterAll(state) {
+  if (!hasWaterAll(state)) return fail(`Tưới cả vườn mở khóa ở cấp ${WATER_ALL_LEVEL}.`);
+  const thirsty = thirstyPlots(state);
+  if (!thirsty.length) {
+    const planted = state.objects.some((o) => o.kind === "plot" && o.crop && !isRipe(o.crop));
+    return fail(planted ? "Cả vườn đã đủ nước rồi." : "Chưa có cây nào cần tưới.");
+  }
+  const ids = [];
+  for (const p of thirsty) if (water(state, p.id).ok) ids.push(p.id);
+  return { ok: true, count: ids.length, ids, coins: 0, xp: 0 };
 }
 
 export function fertilise(state, id) {
@@ -792,4 +819,4 @@ export function netWorth(state) {
   return state.coins + Object.entries(state.inv).reduce((s, [id, n]) => s + (ITEMS.get(id)?.value ?? 0) * n, 0);
 }
 
-export { DECOR, PENS, FACTORIES, CROPS, QUICK_LEVEL, FACTORY_SLOT_BONUS };
+export { DECOR, PENS, FACTORIES, CROPS, QUICK_LEVEL, WATER_ALL_LEVEL, FACTORY_SLOT_BONUS };

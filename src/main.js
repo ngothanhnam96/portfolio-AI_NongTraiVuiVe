@@ -312,6 +312,30 @@ function doWater(o) {
   return true;
 }
 
+/**
+ * Tưới cả vườn (level 4): every thirsty plot in one action. The rules water them all at once;
+ * the screen plays the splashes a beat apart so it reads as a pass along the rows, and a
+ * 30-plot farm never lands every burst on one frame. Reduced motion lands them together.
+ */
+function doWaterAll(el = null) {
+  const r = act(F.waterAll);
+  if (!r.ok) return false;
+  const step = prefs.reduced ? 0 : Math.min(80, 1200 / r.ids.length);
+  const few = r.ids.length <= 6;
+  r.ids.forEach((id, i) => {
+    const o = state.objects.find((x) => x.id === id);
+    if (!o) return;
+    setTimeout(() => {
+      scene.burst(o.x + 0.5, o.y + 0.5, 30, "drop", few ? 14 : 7);
+      if (few) scene.ring(o.x + 0.5, o.y + 0.5, { max: 50, color: "170,220,255" });
+      if (i % 3 === 0) sfx.water();
+    }, i * step);
+  });
+  toast(`Đã tưới ${r.count} luống`, { tone: "good", iconId: "waterall" });
+  afterAction();
+  return true;
+}
+
 function doFert(o) {
   const r = act(F.fertilise, o.id);
   if (!r.ok) return false;
@@ -912,6 +936,7 @@ document.addEventListener("keydown", (e) => {
   else if (k === "o" || k === "O") panels.orders(G);
   else if (k === "b" || k === "B") panels.shop(G);
   else if (k === "k" || k === "K") panels.barn(G);
+  else if ((k === "t" || k === "T") && F.hasWaterAll(state)) doWaterAll($("water-btn"));
   else if ((k === "g" || k === "G") && F.hasQuickCollect(state)) doQuickCollect($("gather-btn"));
   else if (k === "+" || k === "=") scene.zoomTo(scene.cam.z * 1.25);
   else if (k === "-" || k === "_") scene.zoomTo(scene.cam.z / 1.25);
@@ -952,6 +977,7 @@ function updateHud() {
   $("orders-badge").textContent = ready;
   $("gift-btn").hidden = !F.canClaimDaily(state, todayStr());
   updateGather();
+  updateWaterAll();
   const fertCount = $("dock").querySelector(".tool[data-tool=fert] .count");
   if (fertCount) fertCount.textContent = F.have(state, "phan-bon");
   // signs on land that could be bought next
@@ -966,6 +992,19 @@ function updateHud() {
     });
     if (near && state.level >= c.level) ui.signs.push({ px, py, ok: state.level >= c.level && state.coins >= c.coins, label: state.level >= c.level ? `${num(c.coins)} xu` : `Cấp ${c.level}` });
   }
+}
+
+/** Tưới cả vườn: hidden below level 4; from there it counts the plots still thirsty. */
+function updateWaterAll() {
+  const btn = $("water-btn");
+  btn.hidden = !F.hasWaterAll(state);
+  if (btn.hidden) return;
+  const n = F.thirstyPlots(state).length;
+  btn.setAttribute("aria-disabled", String(!n));
+  btn.classList.toggle("off", !n);
+  btn.title = n ? `Tưới cả vườn: ${n} luống đang khát (T)` : "Cả vườn đã đủ nước (T)";
+  $("water-badge").hidden = !n;
+  $("water-badge").textContent = n;
 }
 
 /** Gom nhanh is not in the HUD at all below level 10; from there it says what it would gather. */
@@ -1012,6 +1051,7 @@ $("trophy-btn").onclick = () => { sfx.click(); panels.achievements(G); };
 $("profile-btn").onclick = () => { sfx.click(); panels.achievements(G); };
 $("settings-btn").onclick = () => { sfx.click(); panels.settings(G); };
 $("gift-btn").onclick = () => { sfx.click(); panels.daily(G, todayStr()); };
+$("water-btn").onclick = () => { sfx.click(); doWaterAll($("water-btn")); };
 $("gather-btn").onclick = () => { sfx.click(); doQuickCollect($("gather-btn")); };
 
 function applyPrefs() {

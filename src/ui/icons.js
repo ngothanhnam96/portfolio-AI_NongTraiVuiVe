@@ -247,6 +247,12 @@ const ART = {
     <g stroke="#8a5a28" stroke-width="1.6" fill="none" opacity=".7"><path d="M12 37 q20 6 40 0"/><path d="M13.5 44 q18.5 6 37 0"/></g>
     <path d="M54 6 l2.4 6.4 l6.4 2.4 l-6.4 2.4 l-2.4 6.4 l-2.4 -6.4 l-6.4 -2.4 l6.4 -2.4z" fill="#ffe27a" stroke="#d9a41c" stroke-width="1.5" stroke-linejoin="round"/>
     ${shine(20, 35, 7, 2.2, 0)}`,
+  waterall: `
+    <path d="M8 22 h26 v20 q0 6 -6 6 h-14 q-6 0 -6 -6z" fill="#5fb3e0" stroke="#2f6f9a" stroke-width="2"/>
+    <path d="M34 26 L48 15 L50 19 L36 33z" fill="#4a9fd0" stroke="#2f6f9a" stroke-width="2"/>
+    <path d="M13 22 q8 -12 17 0" stroke="#2f6f9a" stroke-width="3" fill="none"/>
+    <g fill="#8fd6ff" stroke="#3d8fb8" stroke-width="1.2"><path d="M50 26 q4 6 0 9 q-4 -3 0 -9z"/><path d="M42 40 q4 6 0 9 q-4 -3 0 -9z"/><path d="M56 40 q4 6 0 9 q-4 -3 0 -9z"/><path d="M49 50 q3.5 5 0 8 q-3.5 -3 0 -8z"/></g>
+    ${shine(15, 32, 3, 7, 0)}`,
   sparkle: `<path d="M32 4 l6 20 l20 8 l-20 8 l-6 20 l-6 -20 l-20 -8 l20 -8z" fill="#ffe27a" stroke="#d9a41c" stroke-width="2" stroke-linejoin="round"/>`,
 };
 

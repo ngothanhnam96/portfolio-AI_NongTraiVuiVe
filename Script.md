@@ -77,6 +77,7 @@ Point to each part as you speak:
 - **Orders:** open the orders board.
   > "The villagers post orders, and every order can be made with what your farm has. That's
   > what keeps people coming back."
+- **Tưới hết** (level 4 and up): tap the watering-can button on the right, or press T, and every plot that needs water gets it. A badge counts the thirsty plots, and the button greys out when the field is already damp.
 - **Gom nhanh** (on a farm at level 10 or above): tap the basket button on the right.
   > "Later on, when the farm is big, one button harvests every ripe plot and empties every pen
   > and workshop. It sweeps across the fields, field by field, so you still see everything you
@@ -123,7 +124,7 @@ glow.
 | "Will players come back?" | Crops grow while they're away (up to 8 hours), there's a daily gift with a 7-day streak, 20 levels of unlocks, 12 achievements and orders that never run dry. |
 | "Is the economy balanced?" | A bot plays the real rules in tests. It reaches level 8 in 3 hours of perfect play and can't reach level 10 in its first hour. Other tests check that no sequence of actions makes free money, and that every order can be filled. |
 | "How do we know it works?" | 61 automated tests cover growth, animals, workshops, orders, the economy, offline time, saves and the UI. Every change is tested in CI before it's published. |
-| "Can people play with a keyboard?" | Yes: 1–6 pick a tool, O B K open orders, shop and barn, G gathers the whole farm from level 10, the arrows pan, + − zoom and Esc closes. |
+| "Can people play with a keyboard?" | Yes: 1–6 pick a tool, O B K open orders, shop and barn, T waters the whole field from level 4, G gathers the whole farm from level 10, the arrows pan, + − zoom and Esc closes. |
 
 ---
 

@@ -27,6 +27,7 @@ while the player is away.
 | R4 | 3 workshops with 3-slot queues (5 from level 10) and 9 recipes |
 | R5 | An orders board of villagers whose orders can always be made with what the farm owns |
 | R6 | Coins, XP, 20 levels and unlocks; land bought in 4 × 4 parcels; decorations placed and moved |
+| R13 | At level 4: one free action waters every planted, unripe, dry plot (`waterAll`), announced on the level-up card |
 | R12 | At level 10: one action gathers the whole farm (never destroying what will not fit) and every workshop queue widens |
 | R7 | Offline growth (capped at 8 h) with a welcome-back summary; daily gift with a streak; 12 achievements |
 | R8 | Saved in localStorage; junk or tampered saves never crash the game |

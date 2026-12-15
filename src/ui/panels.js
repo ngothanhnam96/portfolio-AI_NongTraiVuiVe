@@ -2,7 +2,7 @@
 // settings, the daily gift, level ups and the welcome-back card. Each takes the game API `G`.
 
 import {
-  ACHIEVEMENTS, CROPS, DECOR, FACTORIES, FACTORY, FEATURES, GOODS, ITEMS, NPCS, PEN, PENS, QUICK_LEVEL, RECIPE, RECIPES,
+  ACHIEVEMENTS, CROPS, DECOR, FACTORIES, FACTORY, FEATURES, GOODS, ITEMS, NPCS, PEN, PENS, QUICK_LEVEL, RECIPE, RECIPES, WATER_ALL_LEVEL,
 } from "../core/data.js";
 import {
   canClaimDaily, canDeliver, countKind, dailyReward, expandCost, factorySlots, have, levelProgress, maxPlots, statValue,
@@ -260,7 +260,7 @@ export function settings(G) {
       <label class="setting" style="flex-direction:column;align-items:stretch">Tên nông trại
         <input class="field" id="rename" maxlength="18" value="${esc(G.state.name)}" placeholder="Nông trại của bạn"></label>
       ${sw("sound", "Hiệu ứng âm thanh")}${sw("music", "Nhạc nền")}${sw("reduced", "Giảm chuyển động")}
-      <p class="setting" style="border:0;color:var(--muted);font-size:14px">Phím tắt: 1–6 chọn dụng cụ · O đơn hàng · B cửa hàng · K kho${G.state.level >= QUICK_LEVEL ? " · G gom nhanh" : ""} · mũi tên / WASD di chuyển · + − phóng to · Esc đóng</p>
+      <p class="setting" style="border:0;color:var(--muted);font-size:14px">Phím tắt: 1–6 chọn dụng cụ · O đơn hàng · B cửa hàng · K kho${G.state.level >= WATER_ALL_LEVEL ? " · T tưới cả vườn" : ""}${G.state.level >= QUICK_LEVEL ? " · G gom nhanh" : ""} · mũi tên / WASD di chuyển · + − phóng to · Esc đóng</p>
       <div class="actions"><button class="btn berry small" data-reset>Làm lại từ đầu</button></div>
     </div>`, {
     on: {
