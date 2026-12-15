@@ -83,11 +83,12 @@ export const DECOR = [
   { id: "hoa-giay", name: "Giàn hoa giấy", level: 6, cost: 40 },
 ];
 
-// Level 10 unlocks no new crop or building, so it is where the two whole-farm comforts land:
+// Level 10 unlocks no new crop or building, so it is where the three whole-farm comforts land:
+// watering the whole field in one tap,
 // gathering the farm in one tap, and a longer queue in every workshop.
 export const QUICK_LEVEL = 10;
-// Tưới cả vườn arrives earlier, once a farm has enough plots for a watering can to become a chore.
-export const WATER_ALL_LEVEL = 4;
+// Tưới hết lands at the same level as Gom nhanh: the whole-farm comforts come together.
+export const WATER_ALL_LEVEL = QUICK_LEVEL;
 export const FACTORY_SLOT_BONUS = 2; // 3 slots → 5 from QUICK_LEVEL on
 const WIDE_QUEUE = Math.max(...FACTORIES.map((f) => f.slots)) + FACTORY_SLOT_BONUS;
 

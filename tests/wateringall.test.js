@@ -1,4 +1,4 @@
-// Level 4: water every thirsty plot in one action.
+// Level 10: water every thirsty plot in one action.
 
 import test from "node:test";
 import assert from "node:assert/strict";

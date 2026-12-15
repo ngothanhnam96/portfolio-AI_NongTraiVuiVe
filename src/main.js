@@ -313,7 +313,7 @@ function doWater(o) {
 }
 
 /**
- * Tưới cả vườn (level 4): every thirsty plot in one action. The rules water them all at once;
+ * Tưới cả vườn (level 10): every thirsty plot in one action. The rules water them all at once;
  * the screen plays the splashes a beat apart so it reads as a pass along the rows, and a
  * 30-plot farm never lands every burst on one frame. Reduced motion lands them together.
  */
@@ -994,7 +994,7 @@ function updateHud() {
   }
 }
 
-/** Tưới cả vườn: hidden below level 4; from there it counts the plots still thirsty. */
+/** Tưới cả vườn: hidden below level 10; from there it counts the plots still thirsty. */
 function updateWaterAll() {
   const btn = $("water-btn");
   btn.hidden = !F.hasWaterAll(state);

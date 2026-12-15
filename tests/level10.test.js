@@ -179,9 +179,9 @@ test("craft() stops at the queue the level allows, and the wider queue opens at 
   assert.equal(mill.done.length, slots + FACTORY_SLOT_BONUS);
 });
 
-test("level 10 announces both unlocks and nothing else claims that level", () => {
+test("level 10 announces all three comforts and nothing else claims that level", () => {
   const at10 = FEATURES.filter((f) => f.level === QUICK_LEVEL);
-  assert.equal(at10.length, 2);
+  assert.equal(at10.length, 3);
   for (const f of at10) assert.ok(f.name && f.note && f.icon, f.id);
   for (const list of [F.CROPS, F.PENS, F.FACTORIES, F.DECOR]) {
     assert.equal(list.filter((d) => d.level === QUICK_LEVEL).length, 0, "level 10 unlocks no new thing");

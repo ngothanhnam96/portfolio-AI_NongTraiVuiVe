@@ -386,7 +386,7 @@ export function thirstyPlots(state) {
 }
 
 /**
- * Water the whole farm in one action (level 4 and up). Each plot goes through the ordinary
+ * Water the whole farm in one action (level 10 and up). Each plot goes through the ordinary
  * `water()`, so the rule for what counts as thirsty lives in one place. Watering is free, so
  * there is nothing to run out of: every thirsty plot is watered. `ids` is in farm order so the
  * screen can stagger its splashes into a sweep.
