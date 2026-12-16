@@ -1,4 +1,18 @@
-# 🌾 Đồng Vui: Nông trại của Bé Cốm
+<p align="center">
+  <img src="docs/banner.svg" alt="Đồng Vui" width="100%">
+</p>
+
+<p align="center">
+  <b>A cosy isometric farming game set in the Vietnamese countryside. Grow rice, raise buffalo, cook bánh xèo.</b>
+</p>
+
+<p align="center">
+  <img alt="dependencies" src="https://img.shields.io/badge/dependencies-0-3f9a2f?style=flat-square"> <img alt="tests" src="https://img.shields.io/badge/tests-66%20passing-3f9a2f?style=flat-square"> <img alt="crops" src="https://img.shields.io/badge/crops-9-4c9a2a?style=flat-square"> <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-ES%20modules-f6c445?style=flat-square">
+</p>
+
+<p align="center">
+  <img src="docs/screens/farm.png" alt="Bé Cốm's farm in the morning" width="88%">
+</p>
 
 A cosy farming game for the browser, set in the Vietnamese countryside. Help Bé Cốm, a little
 farmer in a nón lá, turn a patch of grass into a busy farm. Grow rice and water spinach, raise
@@ -8,6 +22,19 @@ everyone in the village.
 Zero dependencies, no build step, no image or sound files. The isometric farm, every crop,
 animal and building, the icons, the faces and the title screen are drawn in code (Canvas 2D and
 SVG). The sound effects and the pentatonic tune are synthesised with WebAudio.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screens/title.png" alt="Title screen"><br><b>Title screen</b><br><sub>Drawn in code: the hills, the hat and the sun.</sub></td>
+    <td width="50%"><img src="docs/screens/farm.png" alt="Morning"><br><b>Morning</b><br><sub>Nine crops, animals, a river and a village market.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screens/golden.png" alt="Golden hour"><br><b>Golden hour</b><br><sub>A 12-minute day goes from dawn to a blue night.</sub></td>
+    <td width="50%"><img src="docs/screens/night.png" alt="Night"><br><b>Night</b><br><sub>Lanterns and windows glow, and fireflies come out.</sub></td>
+  </tr>
+</table>
 
 ## The look
 
